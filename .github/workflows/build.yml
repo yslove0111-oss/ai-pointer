@@ -100,6 +100,7 @@ jobs:
       # Short retention keeps you under the free storage quota. The Release below keeps the APK.
       - uses: actions/upload-artifact@v4
         if: steps.app.outputs.kind != 'none'
+        continue-on-error: true
         with:
           name: apk
           path: out/
@@ -159,3 +160,4 @@ jobs:
               --form-string "chat_id=${TG_CHAT}" \
               --form-string "text=${APP_NAME:-App} build ${{ github.run_number }}: ${JOB_STATUS}. ${RUN_URL}" > /dev/null
           fi
+
