@@ -84,6 +84,19 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: bash .github/scripts/web-wrap.sh
 
+      - name: Restore debug keystore
+        if: steps.app.outputs.kind != 'none'
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "DEBUG_KEYSTORE_BASE64 secret is missing"
+            exit 1
+          fi
+          mkdir -p ~/.android
+          printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d ' \t\r\n' | base64 -d > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+
       - name: Build APK
         if: steps.app.outputs.kind != 'none'
         env:
@@ -160,4 +173,3 @@ jobs:
               --form-string "chat_id=${TG_CHAT}" \
               --form-string "text=${APP_NAME:-App} build ${{ github.run_number }}: ${JOB_STATUS}. ${RUN_URL}" > /dev/null
           fi
-
